@@ -1,29 +1,25 @@
-#!/usr/bin/env python3
-"""Hand in the entry: copy the committed entry.png to /output/entry.png.
+"""Deliver the finished front page to the grader's output folder.
 
-The picture itself was drawn by make_image.py, a one-off program the
-maker ran while building this entry; the PNG is committed to the
-repository so the hand-in is a byte-for-byte copy with no drawing step
-left to go wrong at grade time.
+The picture was rendered ahead of time by make_image.py and stored in
+this repository as entry.png. This script only moves those exact bytes
+to the place the grader looks, so nothing is redrawn while grading.
 """
-import os
-import shutil
-import sys
-from pathlib import Path
+import os, shutil
 
 
-def main() -> int:
-    source = Path(__file__).resolve().parent / "entry.png"
-    if not source.is_file():
-        print(f"missing {source}", file=sys.stderr)
-        return 1
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.png"
-    shutil.copyfile(source, target)
-    print(f"wrote {target} ({target.stat().st_size} bytes)")
+def deliver():
+    folder = os.path.dirname(os.path.abspath(__file__))
+    picture = os.path.join(folder, "entry.png")
+    if os.path.exists(picture) is False:
+        print("cannot find entry.png next to " + __file__)
+        return 2
+    dest_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(dest_dir, exist_ok=True)
+    dest = os.path.join(dest_dir, "entry.png")
+    shutil.copyfile(picture, dest)
+    size = os.path.getsize(dest)
+    print("delivered " + dest + " (" + str(size) + " bytes)")
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+raise SystemExit(deliver())
